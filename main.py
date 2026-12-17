@@ -1,6 +1,9 @@
+
+import io
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 app=FastAPI()
@@ -65,4 +68,72 @@ def predict(house:HouseFeatures):
             status_code=500,
             detail=f"prediction failed : {str(e)}"
         )
-        
+
+
+@app.post("/predict_file")
+async def predict_file(file: UploadFile = File(...)):
+
+    if not file.filename.endswith(".csv"):
+        raise HTTPException(
+            status_code=400,
+            detail="Please upload a CSV file only"
+        )
+
+    contents = await file.read()
+
+    try:
+        df = pd.read_csv(io.BytesIO(contents))
+
+        required_col = [
+            "MedInc", "HouseAge", "AveRooms", "AveBedrms",
+            "Population", "AveOccup", "Latitude", "Longitude"
+        ]
+
+        missing_col = [
+            col for col in required_col
+            if col not in df.columns
+        ]
+
+        if missing_col:
+            raise HTTPException(
+                status_code=400,
+                detail=f"These columns are missing: {missing_col}"
+            )
+
+        if len(df) == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="The uploaded file has no data rows."
+            )
+
+        # Make predictions
+        prediction = model.predict(df[required_col])
+
+        # Add predictions to DataFrame
+        df["predicted_price_usd"] = prediction * 100000
+
+        # Format prices
+        df["predicted_price_usd"] = df[
+            "predicted_price_usd"
+        ].apply(lambda x: f"${x:,.0f}")
+
+        # Convert DataFrame to CSV
+        output = df.to_csv(index=False)
+
+        return StreamingResponse(
+            io.StringIO(output),
+            media_type="text/csv",
+            headers={
+                "Content-Disposition":
+                "attachment; filename=predictions.csv"
+            }
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Prediction failed: {str(e)}"
+        )
