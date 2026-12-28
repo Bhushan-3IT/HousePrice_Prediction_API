@@ -170,15 +170,22 @@ Longitude
 
 ### API Documentation
 <!-- Add your Swagger UI screenshot here -->
-![API Documentation](screenshots/api-docs.png)
+<img width="1892" height="857" alt="image" src="https://github.com/user-attachments/assets/84f6ec2e-26af-4168-88c4-53caf5d7f115" />
+
 
 ### House Price Prediction
 <!-- Add your prediction response screenshot here -->
-![Prediction Result](screenshots/prediction-result.png)
+<img width="1762" height="738" alt="image" src="https://github.com/user-attachments/assets/ae8fdf47-7782-465e-bcbb-168ed79ce8c0" />
+<img width="1660" height="690" alt="image" src="https://github.com/user-attachments/assets/49504be8-c85b-41d1-981f-78df340bc7ef" />
+
+
 
 ### Batch CSV Prediction
 <!-- Add your CSV prediction screenshot here -->
-![Batch Prediction](screenshots/batch-prediction.png)
+<img width="1712" height="647" alt="image" src="https://github.com/user-attachments/assets/ccd7fdbd-7cfa-4a63-9033-a75e61adfd5f" />
+<img width="1741" height="750" alt="image" src="https://github.com/user-attachments/assets/804256e2-41b2-4e93-8c88-26657e8f3086" />
+
+
 
 ## 💼 Real-World Applications
 
